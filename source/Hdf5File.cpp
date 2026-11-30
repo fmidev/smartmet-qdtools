@@ -1,5 +1,6 @@
 #include "Hdf5File.h"
 
+#include <cpl_error.h>
 #include <gdal_priv.h>
 #include <algorithm>
 #include <stdexcept>
@@ -52,9 +53,11 @@ Hdf5File::Hdf5File(const std::string& path)
   {
     GDALAllRegister();
 
+    CPLErrorReset();
     gdal_ds = static_cast<GDALDataset*>(GDALOpen(path.c_str(), GA_ReadOnly));
     if (!gdal_ds)
-        throw std::runtime_error("GDAL failed to open HDF5 file: " + path);
+        throw std::runtime_error("GDAL failed to open HDF5 file: " + path + ": " +
+                                 CPLGetLastErrorMsg());
 
     // Load all attribute metadata (GDAL flattens HDF5 group attributes)
     CSLConstList papszMD = gdal_ds->GetMetadata("");
@@ -217,9 +220,11 @@ std::vector<char> Hdf5File::read_dataset_raw(
         if (match_name.empty())
             throw Fmi::Exception(BCP, "No dataset found under " + path);
 
+        CPLErrorReset();
         src_ds = static_cast<GDALDataset*>(GDALOpen(match_name.c_str(), GA_ReadOnly));
         if (!src_ds)
-            throw Fmi::Exception(BCP, "Failed to open HDF5 subdataset: " + match_name);
+            throw Fmi::Exception(BCP, "Failed to open HDF5 subdataset: " + match_name)
+                .addParameter("GDAL error", CPLGetLastErrorMsg());
         opened_sub = true;
     }
     else
@@ -249,7 +254,8 @@ std::vector<char> Hdf5File::read_dataset_raw(
         GDALClose(src_ds);
 
     if (err != CE_None)
-        throw Fmi::Exception(BCP, "RasterIO failed reading dataset at " + path);
+        throw Fmi::Exception(BCP, "RasterIO failed reading dataset at " + path)
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     return raw;
 }

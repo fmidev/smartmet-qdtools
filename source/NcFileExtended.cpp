@@ -10,6 +10,7 @@
 #include <newbase/NFmiFastQueryInfo.h>
 #include <algorithm>
 #include <cmath>
+#include <cpl_error.h>
 #include <gdal.h>
 #include <gdal_priv.h>
 #include <iostream>
@@ -1284,7 +1285,8 @@ void nctools::NcFileExtended::find_axis_bounds_gdal(const std::string& coordname
         band, GF_Read, 0, 0, xsz, ysz, values.data(), xsz, ysz, GDT_Float64, 0, 0);
     GDALClose(ds);
     if (err != CE_None)
-      throw Fmi::Exception(BCP, "Failed to read raster data");
+      throw Fmi::Exception(BCP, "Failed to read raster data")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     if (values.empty())
       return;
@@ -1622,7 +1624,8 @@ void add_wrf_times(GDALDatasetH times_ds, NFmiTimeList& tlist)
       GDALRasterIO(band, GF_Read, 0, 0, ncols, nrows, ncvals.data(), ncols, nrows, GDT_Byte, 0, 0);
   GDALClose(times_ds);
   if (err != CE_None)
-    throw Fmi::Exception(BCP, "Failed to read raster data");
+    throw Fmi::Exception(BCP, "Failed to read raster data")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
   for (int row = 0; row < nrows; row++)
   {
     std::string stamp;
@@ -1649,7 +1652,8 @@ std::vector<double> read_raster_doubles(GDALDatasetH tds)
       GDALRasterIO(band, GF_Read, 0, 0, xsz, ysz, tvals.data(), xsz, ysz, GDT_Float64, 0, 0);
   GDALClose(tds);
   if (err != CE_None)
-    throw Fmi::Exception(BCP, "Failed to read raster data");
+    throw Fmi::Exception(BCP, "Failed to read raster data")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
   return tvals;
 }
 }  // namespace
@@ -1893,7 +1897,8 @@ std::vector<float> read_all_bands(GDALDatasetH ds, int nx, int ny, int nbands)
                      0) != CE_None)
     {
       GDALClose(ds);
-      throw Fmi::Exception(BCP, "Failed to read raster data");
+      throw Fmi::Exception(BCP, "Failed to read raster data")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
     }
   }
   return vals;

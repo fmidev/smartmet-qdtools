@@ -80,6 +80,7 @@ NFmiTime timezone_time(const NFmiTime& theUTCTime, const string& theZone)
     // NOLINTNEXTLINE(concurrency-mt-unsafe): single-threaded command line tool
     setenv("TZ", zone.c_str(), 1);
     tzset();
+    NFmiTime::ResetLocalZone();  // newbase resolves the zone only once
     current_zone = zone;
   }
 

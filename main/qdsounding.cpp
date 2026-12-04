@@ -39,6 +39,7 @@
 #include <newbase/NFmiQueryData.h>
 #include <newbase/NFmiSettings.h>
 #include <newbase/NFmiStringTools.h>
+#include <newbase/NFmiTime.h>
 
 #include <ctime>
 #include <iostream>
@@ -386,6 +387,7 @@ void set_timezone(const string &theZone)
   // NOLINTNEXTLINE(concurrency-mt-unsafe): single-threaded command line tool
   setenv("TZ", theZone.c_str(), 1);
   tzset();
+  NFmiTime::ResetLocalZone();  // newbase resolves the zone only once
 }
 
 // ----------------------------------------------------------------------

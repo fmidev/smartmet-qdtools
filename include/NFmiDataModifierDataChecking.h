@@ -11,7 +11,6 @@ class NFmiDataModifierDataChecking : public NFmiDataModifier
 {
  public:
   NFmiDataModifierDataChecking() = default;
-  ~NFmiDataModifierDataChecking() override = default;
   void Clear() override
   {
     itsCheckedDataCount = 0;
@@ -36,7 +35,6 @@ class NFmiDataModifierDataMissing : public NFmiDataModifierDataChecking
 {
  public:
   NFmiDataModifierDataMissing() = default;
-  ~NFmiDataModifierDataMissing() override = default;
   using NFmiDataModifierDataChecking::Calculate;
   void Calculate(float theValue) override
   {
@@ -49,7 +47,6 @@ class NFmiDataModifierDataStraight : public NFmiDataModifierDataChecking
 {
  public:
   NFmiDataModifierDataStraight() : itsLastValue(kFloatMissing) {}
-  ~NFmiDataModifierDataStraight() override = default;
   void Clear() override
   {
     NFmiDataModifierDataChecking::Clear();
